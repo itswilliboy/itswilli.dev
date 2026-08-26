@@ -103,7 +103,11 @@ const friends: Friend[] = [
         {repos.map((repo: any) => <Project repo={repo} />)}
       </div>
 
-      <Friends client:load friends={friends} class="mt-8 self-center md:absolute md:top-4 md:right-4 md:mt-0" />
+      <Friends
+        client:load
+        friends={friends}
+        class="mt-8 flex w-72 justify-evenly self-center md:absolute md:top-4 md:right-4 md:mt-0"
+      />
     </div>
   </div>
 </Base>
