@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import Friends from "../components/Friends.vue"
 import NowPlaying from "../components/NowPlaying.vue"
 import Project from "../components/Project.astro"
@@ -97,7 +98,9 @@ const friends: Friend[] = [
         </div>
       </div>
 
-      <NowPlaying client:load class="mx-auto mt-8 block w-72 md:absolute md:top-24 md:right-4 md:mx-0 md:mt-0" />
+      <NowPlaying client:load class="mx-auto mt-8 block w-72 md:absolute md:top-24 md:right-4 md:mx-0 md:mt-0">
+        <Icon name="lucide:music" slot="fallback-icon" size="1.75em" />
+      </NowPlaying>
 
       <div class="mt-8 flex flex-col items-center justify-center gap-4 lg:flex-row">
         {repos.map((repo: any) => <Project repo={repo} />)}

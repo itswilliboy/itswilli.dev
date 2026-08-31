@@ -17,10 +17,14 @@ const refresh = async () => {
 }
 
 onMounted(refresh)
-useIntervalFn(refresh, 60_000)
+useIntervalFn(refresh, 30_000)
 </script>
 
 <template>
-  <Track v-if="track" :track="track" :key="`${track.name}:${track.date.uts}`" />
+  <Track v-if="track" :track="track" :key="`${track.name}:${track.date.uts}`">
+    <template #fallback-icon>
+      <slot name="fallback-icon" />
+    </template>
+  </Track>
   <div v-else class="bg-surface border-border/60 h-28 w-72 animate-pulse rounded-lg border motion-reduce:animate-none" />
 </template>
