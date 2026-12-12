@@ -1,26 +1,14 @@
 export type Option<T> = T | null
 
 export type Track = {
-  mbid: string
-  artist: {
-    "#text"?: string
-    name?: string
-  }
-  image: {
-    size: string
-    "#text": string
-  }[]
-  album: {
-    "#text": string
-  }
   name: string
+  artist: string
+  image: Option<string>
   url: string
   date: {
     uts: string
   }
-  "@attr"?: {
-    nowplaying?: string
-  }
+  nowplaying?: boolean
 }
 
 export type Friend = {

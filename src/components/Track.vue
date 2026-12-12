@@ -9,14 +9,14 @@ import Tooltip from "./Tooltip.vue"
 const props = defineProps<{ track: Track }>()
 const track = props.track
 
-const isCurrent = Boolean(track["@attr"]?.nowplaying)
+const isCurrent = Boolean(track.nowplaying)
 const relativeTime = () => {
   return !isCurrent && formatDistance(new Date(), new Date(Number(track.date.uts) * 1000)) + " ago"
 }
 const relative = ref<string>(relativeTime() || "NOW")
 
-const image = track.image[2]!["#text"]
-const imageErrored = ref(false)
+const image = track.image
+const imageErrored = ref(!image)
 
 useIntervalFn(() => {
   if (isCurrent) return
@@ -36,7 +36,7 @@ useIntervalFn(() => {
       <div class="flex h-full w-full items-center gap-4 px-4">
         <img
           v-if="!imageErrored"
-          :src="image"
+          :src="image!"
           :alt="`${track.name} album art`"
           class="rounded-lg"
           width="80"
@@ -55,7 +55,7 @@ useIntervalFn(() => {
               {{ track.name }}
             </p>
           </Tooltip>
-          <p class="text-muted text-sm">{{ track.artist["#text"]?.replace("Lisa", "LiSA") }}</p>
+          <p class="text-muted text-sm">{{ track.artist.replace("Lisa", "LiSA") }}</p>
           <!-- :^) -->
         </div>
       </div>
