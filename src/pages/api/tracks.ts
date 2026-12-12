@@ -1,12 +1,14 @@
 import type { APIRoute } from "astro"
 import { LISTENBRAINZ_USERNAME } from "../../lib/config"
-import type { Track } from "../../types"
+import { getSpotifyNowPlaying } from "../../lib/spotify"
+import type { Option, Track } from "../../types"
 
 export const prerender = false
 
 const BASE = "https://api.listenbrainz.org/1"
 const COVER_ART = "https://coverartarchive.org/release"
 const MAX_AGE = 20_000
+const NOW_PLAYING_MAX_AGE = 5_000
 
 const cache = new Map<number, { at: number; tracks: Track[] }>()
 
@@ -64,22 +66,52 @@ const getRecentTracks = async (limit: number): Promise<Track[]> => {
   return [...current, ...recent.listens.map(l => toTrack(l))]
 }
 
+let spotifyCache: { at: number; track: Option<Track> } | undefined
+
+// undefined means Spotify is unavailable; null means nothing is playing
+const getNowPlaying = async (): Promise<Option<Track> | undefined> => {
+  if (spotifyCache && Date.now() - spotifyCache.at < NOW_PLAYING_MAX_AGE) return spotifyCache.track
+
+  try {
+    const track = await getSpotifyNowPlaying()
+    spotifyCache = { at: Date.now(), track }
+    return track
+  } catch {
+    return undefined
+  }
+}
+
+const getTracks = async (limit: number): Promise<Track[]> => {
+  const cached = cache.get(limit)
+  let recent: Track[]
+
+  if (cached && Date.now() - cached.at < MAX_AGE) {
+    recent = cached.tracks
+  } else {
+    try {
+      recent = (await getRecentTracks(limit)).slice(0, limit)
+      cache.set(limit, { at: Date.now(), tracks: recent })
+    } catch (e) {
+      if (!cached) throw e
+      recent = cached.tracks
+    }
+  }
+
+  const spotify = await getNowPlaying()
+  if (spotify === undefined) return recent
+
+  // Spotify is live while ListenBrainz lags behind, so trust it over ListenBrainz's playing-now
+  const history = recent.filter(t => !t.nowplaying)
+  return (spotify ? [spotify, ...history] : history).slice(0, limit)
+}
+
 export const GET: APIRoute = async ({ url }) => {
   const limit = Number(url.searchParams.get("limit") ?? 15)
   const clamped = Math.max(1, Math.min(Number.isFinite(limit) ? limit : 15, 100))
 
-  const cached = cache.get(clamped)
-  if (cached && Date.now() - cached.at < MAX_AGE) {
-    return Response.json(cached.tracks)
-  }
-
   try {
-    const tracks = (await getRecentTracks(clamped)).slice(0, clamped)
-    cache.set(clamped, { at: Date.now(), tracks })
-
-    return Response.json(tracks)
+    return Response.json(await getTracks(clamped))
   } catch (e) {
-    if (cached) return Response.json(cached.tracks)
     return Response.json({ error: (e as Error).message }, { status: 502 })
   }
 }
