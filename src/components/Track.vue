@@ -55,7 +55,7 @@ useIntervalFn(() => {
               {{ track.name }}
             </p>
           </Tooltip>
-          <p class="text-muted text-sm">{{ track.artist.replace("Lisa", "LiSA") }}</p>
+          <p class="text-muted line-clamp-1 text-sm">{{ track.artist }}</p>
           <!-- :^) -->
         </div>
       </div>
