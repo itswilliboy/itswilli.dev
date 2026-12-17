@@ -6,15 +6,19 @@ const { x, y } = useMousePosition()
 const tooltip = useTemplateRef("tooltip")
 const trigger = useTemplateRef("trigger")
 const isShown = ref<boolean>(false)
-const { side = "right", focusable = false } = defineProps<{ text: string; side?: "left" | "right"; focusable?: boolean }>()
+const { side = "right", focusable = false } = defineProps<{ text: string; side?: "left" | "right" | "bottom"; focusable?: boolean }>()
 
 const place = (left: number, top: number) => {
   if (!tooltip.value) return
   tooltip.value.style.left = `${left}px`
   tooltip.value.style.top = `${top}px`
+  tooltip.value.style.transform = side === "left" ? "translateX(-100%)" : side === "bottom" ? "translateX(-50%)" : ""
 }
 
-const onHover = () => place(x.value - (side === "left" ? 70 : -30), y.value - 10)
+const onHover = () => {
+  if (side === "bottom") return place(x.value, y.value + 20)
+  place(x.value + (side === "left" ? -30 : 30), y.value - 10)
+}
 
 const onMouseEnter = () => {
   isShown.value = true
@@ -28,7 +32,8 @@ const onFocusIn = async () => {
   await nextTick()
   const rect = trigger.value?.getBoundingClientRect()
   if (!rect) return
-  place(side === "left" ? rect.left - 70 : rect.right + 10, rect.bottom + 8)
+  if (side === "bottom") return place(rect.left + rect.width / 2, rect.bottom + 8)
+  place(side === "left" ? rect.left - 10 : rect.right + 10, rect.bottom + 8)
 }
 const onFocusOut = () => {
   isShown.value = false

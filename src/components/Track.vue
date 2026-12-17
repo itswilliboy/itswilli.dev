@@ -50,13 +50,14 @@ useIntervalFn(() => {
           <slot name="fallback-icon" />
         </div>
         <div class="flex flex-col justify-center">
-          <Tooltip :text="track.name">
+          <Tooltip :text="track.name" side="bottom">
             <p class="line-clamp-1 text-lg font-semibold break-all">
               {{ track.name }}
             </p>
           </Tooltip>
-          <p class="text-muted line-clamp-1 text-sm">{{ track.artist }}</p>
-          <!-- :^) -->
+          <Tooltip :text="track.artist" side="bottom">
+            <p class="text-muted line-clamp-1 text-sm">{{ track.artist }}</p>
+          </Tooltip>
         </div>
       </div>
     </div>
